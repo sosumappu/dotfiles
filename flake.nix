@@ -95,6 +95,13 @@
       url = "github:sosumappu/krew2nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Per-host overlay for addresses/secrets that must not enter this public
+    # repo. SSH auth lets Nix fetch without needing a GitHub access token.
+    private = {
+      url = "git+ssh://git@github.com/sosumappu/dotfiles-private.git";
+      flake = false;
+    };
   };
   outputs = inputs:
     inputs.flake-parts.lib.mkFlake {inherit inputs;} (inputs.import-tree ./nix/parts/flake);

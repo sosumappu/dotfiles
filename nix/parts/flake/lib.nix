@@ -53,6 +53,15 @@
     mkHmImports = imports: {config, ...}: {
       home-manager.users."${config.my.username}".imports = imports;
     };
+
+    # Per-host overlay for addresses/secrets kept out of this public repo.
+    # The `private` flake input (default: ./private, overridable to a real
+    # private repo) supplies a `<name>.nix` per host; missing files are
+    # skipped so hosts without an overlay still evaluate.
+    mkPrivateImports = name: let
+      p = "${inputs.private}/${name}.nix";
+    in
+      lib.optional (builtins.pathExists p) p;
   in {
     commonOverlays = [
       inputs.yazi.overlays.default
@@ -65,10 +74,12 @@
       ${name} = inputs.darwin.lib.darwinSystem {
         inherit system;
         specialArgs = {inherit inputs;};
-        modules = [
-          inputs.self.modules.darwin.${name}
-          {nixpkgs.hostPlatform = lib.mkDefault system;}
-        ];
+        modules =
+          [
+            inputs.self.modules.darwin.${name}
+            {nixpkgs.hostPlatform = lib.mkDefault system;}
+          ]
+          ++ mkPrivateImports name;
       };
     };
 
@@ -76,10 +87,12 @@
       ${name} = inputs.nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = {inherit inputs;};
-        modules = [
-          inputs.self.modules.nixos.${name}
-          {nixpkgs.hostPlatform = lib.mkDefault system;}
-        ];
+        modules =
+          [
+            inputs.self.modules.nixos.${name}
+            {nixpkgs.hostPlatform = lib.mkDefault system;}
+          ]
+          ++ mkPrivateImports name;
       };
     };
 

@@ -146,6 +146,59 @@ let
               extra_exclusion_patterns = "";
             };
           };
+          "outlook.office365.com" = rec {
+            imap = {
+              server = "outlook.office365.com";
+            };
+            smtp = {
+              server = "smtp.office365.com";
+            };
+            aerc = {
+              source_server = email: "imaps+xoauth2://${builtins.replaceStrings ["@"] ["%40"] email}@${imap.server}";
+              outgoing_server = "";
+            };
+            carddav = {
+              # M365 exposes contacts over Microsoft Graph, not CardDAV.
+              enabled = false;
+            };
+            map = {
+              enabled = true;
+              text = ''
+                Sent=Sent Items
+                Trash=Deleted Items
+                Spam=Junk Email
+              '';
+            };
+            mbsync = {
+              folders = [
+                {
+                  name = "INBOX";
+                  remote = "INBOX";
+                }
+                {
+                  name = "Drafts";
+                  remote = "Drafts";
+                }
+                {
+                  name = "Sent";
+                  remote = ''"Sent Items"'';
+                }
+                {
+                  name = "Trash";
+                  remote = ''"Deleted Items"'';
+                }
+                {
+                  name = "Spam";
+                  remote = ''"Junk Email"'';
+                }
+                {
+                  name = "Archive";
+                  remote = "Archive";
+                }
+              ];
+              extra_exclusion_patterns = "";
+            };
+          };
           "gmail.com" = rec {
             imap = {
               server = "imap.gmail.com";
@@ -212,6 +265,13 @@ let
                     {config, ...}: let
                       svcDefaults = serviceDefaults.${config.service};
                       passCmd = key: "${lib.getExe pkgs.pass} show service/email/${lib.toLower config.name}/${key}";
+                      # M365 refuses basic auth; oama stores an OAuth2 refresh
+                      # token encrypted via GPG and prints a fresh access token
+                      # on each call.
+                      defaultPasswordCmd =
+                        if config.service == "outlook.office365.com"
+                        then "${lib.getExe pkgs.oama} access ${config.email}"
+                        else passCmd "password";
                     in {
                       options = {
                         name = mkOption {
@@ -231,6 +291,7 @@ let
                             "fastmail.com"
                             "gmail.com"
                             "cirrux.me"
+                            "outlook.office365.com"
                           ];
                           default = "fastmail.com";
                           description = "Email service provider";
@@ -268,7 +329,7 @@ let
                               };
                               password_cmd = mkOption {
                                 type = types.str;
-                                default = passCmd "password";
+                                default = defaultPasswordCmd;
                                 description = "Command to retrieve IMAP password";
                               };
                             };
@@ -286,7 +347,7 @@ let
                               };
                               password_cmd = mkOption {
                                 type = types.str;
-                                default = passCmd "password";
+                                default = defaultPasswordCmd;
                                 description = "Command to retrieve SMTP password";
                               };
                             };
@@ -435,6 +496,7 @@ let
                 isync
                 pass
                 msmtp
+                oama
                 w3m
               ];
             };
@@ -720,6 +782,7 @@ let
               lib.map (account: ''
                 account ${lowerName account}
                 ${lib.optionalString (account.service != "gmail.com") "tls_starttls on"}
+                ${lib.optionalString (account.service == "outlook.office365.com") "auth xoauth2"}
                 port 587
                 host ${account.smtp.server}
                 from ${account.email}
@@ -749,7 +812,11 @@ let
                   Host ${account.imap.server}
                   User ${account.email}
                   PassCmd "${account.imap.password_cmd}"
-                  AuthMechs LOGIN
+                  AuthMechs ${
+                    if account.service == "outlook.office365.com"
+                    then "XOAUTH2"
+                    else "LOGIN"
+                  }
                   TLSType IMAPS
                   TLSVersions +1.2
                   ${lib.optionalString (account.service == "gmail.com") "PipelineDepth 1"}

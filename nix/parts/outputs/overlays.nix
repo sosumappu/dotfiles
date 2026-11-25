@@ -11,9 +11,12 @@
       # markdown-oxide walks the vault without following symlinks, so notes
       # in a folder linked into the vault are never indexed.
       # https://github.com/Feel-ix-343/markdown-oxide/pull/522
-      markdown-oxide = prev.markdown-oxide.overrideAttrs (old: {
-        patches = (old.patches or []) ++ [../../pkgs/markdown-oxide-follow-symlinks.patch];
-      });
+      # Patch disabled: the added test references `test_settings` which no
+      # longer exists in 0.25.10's test module, breaking `cargo test`.
+      # Restore once the PR lands or the test hunk is updated.
+      # markdown-oxide = prev.markdown-oxide.overrideAttrs (old: {
+      #   patches = (old.patches or []) ++ [../../pkgs/markdown-oxide-follow-symlinks.patch];
+      # });
 
       # `zk index` walks the notebook without following symlinks, so notes in
       # a folder linked into the notebook are never indexed.
