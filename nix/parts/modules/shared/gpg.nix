@@ -29,7 +29,11 @@ let
       };
     };
 
-    homeManager = {myConfig, ...}: {
+    homeManager = {
+      config,
+      myConfig,
+      ...
+    }: {
       xdg.configFile = {
         "gnupg/gpg-agent.conf".text = ''
           # ${myConfig.nix_managed}
@@ -39,9 +43,8 @@ let
           default-cache-ttl 86400
           max-cache-ttl 86400'';
 
-        "gnupg/gpg.conf".text = ''
-          # ${myConfig.nix_managed}
-          ${builtins.readFile ../../../../config/gnupg/gpg.conf}'';
+        "gnupg/gpg.conf".source =
+          config.lib.file.mkOutOfStoreSymlink "${myConfig.dotfilesDir}/config/gnupg/gpg.conf";
       };
     };
   };

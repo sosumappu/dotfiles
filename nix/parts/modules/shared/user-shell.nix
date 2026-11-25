@@ -434,13 +434,13 @@ let
                       # This breaks p10k instant prompt if I inline the file, but sourcing works fine
                       source "${pkgs.grc}/etc/grc.zsh"
 
-                      source <(${lib.getExe pkgs.fzf} --zsh)
-                      source <(COMPLETE=zsh ${lib.getExe pkgs.jujutsu})
+                      source ${mkShellInit "fzf" "${lib.getExe pkgs.fzf} --zsh"}
+                      source ${mkShellInit "jj-completion" "COMPLETE=zsh ${lib.getExe pkgs.jujutsu}"}
+                      source ${mkShellInit "direnv" "${lib.getExe pkgs.direnv} hook zsh"}
+                      source ${mkShellInit "zoxide" "${lib.getExe pkgs.zoxide} init zsh --hook pwd"}
 
-                      eval "${"$"}(${lib.getExe pkgs.direnv} hook zsh)"
                       eval "${"$"}(${lib.getExe pkgs.mise} activate zsh)"
                       eval "${"$"}(${lib.getExe pkgs.atuin} init zsh --disable-up-arrow --disable-ctrl-r)"
-                      eval "${"$"}(${lib.getExe pkgs.zoxide} init zsh --hook pwd)"
                     ''
                     (builtins.readFile ../../../../config/zsh.d/zsh/config/extras.zsh)
                     ''

@@ -22,47 +22,53 @@ let
       };
     };
 
-    homeManager = {inputs, ...}: {
-      xdg.configFile = {
-        "yazi" = {
-          recursive = true;
+    homeManager = {
+      config,
+      inputs,
+      myConfig,
+      ...
+    }: {
+      xdg.configFile =
+        config.lib.file.mkOutOfStoreTree {
           source = ../../../../config/yazi;
-        };
+          sourceRoot = "${myConfig.dotfilesDir}/config/yazi";
+          targetRoot = "yazi";
+        }
+        // {
+          "yazi/plugins/smart-enter.yazi" = {
+            recursive = true;
+            source = "${inputs.yazi-plugins}/smart-enter.yazi";
+          };
 
-        "yazi/plugins/smart-enter.yazi" = {
-          recursive = true;
-          source = "${inputs.yazi-plugins}/smart-enter.yazi";
-        };
+          "yazi/plugins/toggle-pane.yazi" = {
+            recursive = true;
+            source = "${inputs.yazi-plugins}/toggle-pane.yazi";
+          };
 
-        "yazi/plugins/toggle-pane.yazi" = {
-          recursive = true;
-          source = "${inputs.yazi-plugins}/toggle-pane.yazi";
-        };
+          "yazi/plugins/full-border.yazi" = {
+            recursive = true;
+            source = "${inputs.yazi-plugins}/full-border.yazi";
+          };
 
-        "yazi/plugins/full-border.yazi" = {
-          recursive = true;
-          source = "${inputs.yazi-plugins}/full-border.yazi";
-        };
+          "yazi/plugins/git.yazi" = {
+            recursive = true;
+            source = "${inputs.yazi-plugins}/git.yazi";
+          };
 
-        "yazi/plugins/git.yazi" = {
-          recursive = true;
-          source = "${inputs.yazi-plugins}/git.yazi";
-        };
+          "yazi/plugins/compress.yazi" = {
+            recursive = true;
+            source = "${inputs.yazi-plugins}/compress.yazi";
+          };
 
-        "yazi/plugins/compress.yazi" = {
-          recursive = true;
-          source = "${inputs.yazi-plugins}/compress.yazi";
-        };
+          "yazi/plugins/types.yazi" = {
+            recursive = true;
+            source = "${inputs.yazi-plugins}/types.yazi";
+          };
 
-        "yazi/plugins/types.yazi" = {
-          recursive = true;
-          source = "${inputs.yazi-plugins}/types.yazi";
+          "yazi/plugins/glow.yazi/main.lua" = {
+            source = "${inputs.yazi-glow}/init.lua";
+          };
         };
-
-        "yazi/plugins/glow.yazi/main.lua" = {
-          source = "${inputs.yazi-glow}/init.lua";
-        };
-      };
     };
   };
 in {

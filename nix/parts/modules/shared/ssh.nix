@@ -1,9 +1,12 @@
 let
   module = {
-    homeManager = _: {
-      home.file.".ssh/config" = {
-        source = ../../../../config/.ssh;
-      };
+    homeManager = {
+      config,
+      myConfig,
+      ...
+    }: {
+      home.file.".ssh/config".source =
+        config.lib.file.mkOutOfStoreSymlink "${myConfig.dotfilesDir}/config/.ssh";
     };
   };
 in {

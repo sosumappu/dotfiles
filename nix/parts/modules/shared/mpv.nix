@@ -21,10 +21,15 @@ let
       };
     };
 
-    homeManager = _: {
-      xdg.configFile."mpv" = {
-        recursive = true;
+    homeManager = {
+      config,
+      myConfig,
+      ...
+    }: {
+      xdg.configFile = config.lib.file.mkOutOfStoreTree {
         source = ../../../../config/mpv;
+        sourceRoot = "${myConfig.dotfilesDir}/config/mpv";
+        targetRoot = "mpv";
       };
     };
   };

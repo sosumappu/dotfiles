@@ -21,13 +21,13 @@ let
       };
     };
 
-    homeManager = _: {
-      xdg.configFile = {
-        ".bunfig.toml" = {
-          recursive = true;
-          source = ../../../../config/bun/.bunfig.toml;
-        };
-      };
+    homeManager = {
+      config,
+      myConfig,
+      ...
+    }: {
+      xdg.configFile.".bunfig.toml".source =
+        config.lib.file.mkOutOfStoreSymlink "${myConfig.dotfilesDir}/config/bun/.bunfig.toml";
     };
   };
 in {

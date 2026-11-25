@@ -22,10 +22,15 @@ let
       };
     };
 
-    homeManager = _: {
-      xdg.configFile."kitty" = {
-        recursive = true;
+    homeManager = {
+      config,
+      myConfig,
+      ...
+    }: {
+      xdg.configFile = config.lib.file.mkOutOfStoreTree {
         source = ../../../../config/kitty;
+        sourceRoot = "${myConfig.dotfilesDir}/config/kitty";
+        targetRoot = "kitty";
       };
     };
   };
