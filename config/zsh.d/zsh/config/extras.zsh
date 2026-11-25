@@ -246,4 +246,4 @@ if [[ $TERM == "xterm-kitty" ]]; then
   alias ssh="kitten ssh"
 elif [[ $TERM != "xterm-rex" ]]; then
   alias ssh="TERM=xterm-256color ssh"
-fih"
+fi
