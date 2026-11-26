@@ -72,6 +72,22 @@
   };
 
   systemImports = [
+    # nixpkgs 26.11 dropped x86_64-darwin; pin this host to 26.05-darwin.
+    ({lib, config, ...}: {
+      nixpkgs.pkgs = import inputs.nixpkgs-intel-darwin {
+        system = "x86_64-darwin";
+        overlays = inputs.self.lib.commonOverlays;
+        config.allowUnfree = true;
+      };
+      # nix-darwin rejects nixpkgs.config alongside an external pkgs instance.
+      nixpkgs.config = lib.mkForce {};
+      home-manager.users.${config.my.username} = {
+        # linkApps asserts aarch64-darwin-only after the 26.11 cycle.
+        targets.darwin.linkApps.enable = false;
+        # HM version skew with nixpkgs-26.05-darwin is intentional.
+        home.enableNixpkgsReleaseCheck = false;
+      };
+    })
     (inputs.self.lib.mkFeatureModule "darwin" {
       features = [
         "system-base"

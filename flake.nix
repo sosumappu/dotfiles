@@ -81,6 +81,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # nixpkgs 26.11 dropped x86_64-darwin (Intel Mac); erdnase still needs it.
+    nixpkgs-intel-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+
     zsh-history-substring-search = {
       url = "github:zsh-users/zsh-history-substring-search";
       flake = false;

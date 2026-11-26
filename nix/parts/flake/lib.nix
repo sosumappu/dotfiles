@@ -54,10 +54,8 @@
       home-manager.users."${config.my.username}".imports = imports;
     };
 
-    # Per-host overlay for addresses/secrets kept out of this public repo.
-    # The `private` flake input (default: ./private, overridable to a real
-    # private repo) supplies a `<name>.nix` per host; missing files are
-    # skipped so hosts without an overlay still evaluate.
+    # Per-host private config supplied by the `private` flake input.
+    # Missing files are silently skipped.
     mkPrivateImports = name: let
       p = "${inputs.private}/${name}.nix";
     in
@@ -66,7 +64,6 @@
     commonOverlays = [
       inputs.yazi.overlays.default
       inputs.nur.overlays.default
-      inputs.llm-agents.overlays.default
       inputs.self.overlays.default
     ];
 
