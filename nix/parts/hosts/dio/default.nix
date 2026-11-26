@@ -119,7 +119,6 @@
         "gui"
         "ai"
         "gpg"
-        "mail"
         "mpv"
         "kitty"
         "zk"

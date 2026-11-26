@@ -297,6 +297,7 @@
         "vim"
         "ai"
         "gpg"
+        "mail"
         "zk"
         "bun"
         "homelab"

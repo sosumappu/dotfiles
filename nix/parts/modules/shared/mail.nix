@@ -89,6 +89,58 @@ let
               extra_exclusion_patterns = "";
             };
           };
+          "outlook.office365.com" = rec {
+            imap = {
+              server = "outlook.office365.com";
+            };
+            smtp = {
+              server = "smtp.office365.com";
+            };
+            aerc = {
+              source_server = email: "imaps://${builtins.replaceStrings ["@"] ["%40"] email}@${imap.server}";
+              outgoing_server = "";
+            };
+            carddav = {
+              enabled = false;
+            };
+            map = {
+              enabled = true;
+              text = ''
+                Sent=Sent Items
+                Trash=Deleted Items
+                Spam=Junk Email
+              '';
+            };
+            mbsync = {
+              folders = [
+                {
+                  name = "INBOX";
+                  remote = "INBOX";
+                }
+                {
+                  name = "Drafts";
+                  remote = "Drafts";
+                }
+                {
+                  name = "Archive";
+                  remote = "Archive";
+                }
+                {
+                  name = "Sent";
+                  remote = ''"Sent Items"'';
+                }
+                {
+                  name = "Spam";
+                  remote = ''"Junk Email"'';
+                }
+                {
+                  name = "Trash";
+                  remote = ''"Deleted Items"'';
+                }
+              ];
+              extra_exclusion_patterns = "";
+            };
+          };
           "cirrux.me" = {
             imap = {
               server = "imap.cirrux.co";
@@ -231,6 +283,7 @@ let
                             "fastmail.com"
                             "gmail.com"
                             "cirrux.me"
+                            "outlook.office365.com"
                           ];
                           default = "fastmail.com";
                           description = "Email service provider";
