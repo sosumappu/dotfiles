@@ -21,6 +21,7 @@ let
     };
 
     homeManager = {
+      config,
       pkgs,
       lib,
       myConfig,
@@ -68,7 +69,17 @@ let
     in
       with lib; {
         xdg.configFile =
-          {
+          config.lib.file.mkOutOfStoreTree {
+            source = ../../../../config/git;
+            sourceRoot = "${myConfig.dotfilesDir}/config/git";
+            targetRoot = "git";
+          }
+          // config.lib.file.mkOutOfStoreTree {
+            source = ../../../../config/tig;
+            sourceRoot = "${myConfig.dotfilesDir}/config/tig";
+            targetRoot = "tig";
+          }
+          // {
             "git/config-nix".text = ''
               ; ${myConfig.nix_managed}
               ; vim: ft=gitconfig
@@ -95,16 +106,6 @@ let
               [include]
               	path = ${myConfig.hostConfigHome}/gitconfig
             '';
-
-            "git" = {
-              recursive = true;
-              source = ../../../../config/git;
-            };
-
-            "tig" = {
-              recursive = true;
-              source = ../../../../config/tig;
-            };
           }
           # gh-dash is a dev tool used on the workstation; scope the config
           # to darwin so the linux hosts don't trigger a cross-system IFD

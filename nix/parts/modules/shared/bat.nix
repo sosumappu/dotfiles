@@ -22,10 +22,15 @@ let
       };
     };
 
-    homeManager = _: {
-      xdg.configFile."bat" = {
-        recursive = true;
+    homeManager = {
+      config,
+      myConfig,
+      ...
+    }: {
+      xdg.configFile = config.lib.file.mkOutOfStoreTree {
         source = ../../../../config/bat;
+        sourceRoot = "${myConfig.dotfilesDir}/config/bat";
+        targetRoot = "bat";
       };
     };
   };

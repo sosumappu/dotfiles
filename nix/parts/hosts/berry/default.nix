@@ -22,7 +22,8 @@
 
     my = {
       username = "localhost";
-      email = "adelarab.works@gmail.com";
+      # my.email and modules.mail.accounts live in the `private` flake
+      # input (see ./private/README.md at the repo root).
 
       user = {
         isNormalUser = true;
@@ -283,7 +284,7 @@
         "jujutsu"
         "ssh"
         "bat"
-        "yazi"
+        # "yazi"
         "ripgrep"
         "tmux"
         "misc"
@@ -291,7 +292,7 @@
         "tex"
         "node"
         "go"
-        "rust"
+        # "rust"
         "python"
         "agenix"
         "vim"

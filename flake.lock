@@ -684,6 +684,22 @@
         "type": "github"
       }
     },
+    "private": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795601748,
+        "narHash": "sha256-Eiut3O4/OEBm2kH9oeq9lglIdbnVjK825eNFcHRZNvo=",
+        "ref": "refs/heads/main",
+        "rev": "614b84d6e50321c0ca2d118544922025a0a71419",
+        "revCount": 1,
+        "type": "git",
+        "url": "ssh://git@github.com/sosumappu/dotfiles-private.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/sosumappu/dotfiles-private.git"
+      }
+    },
     "rex": {
       "inputs": {
         "nixpkgs": "nixpkgs_5"
@@ -716,6 +732,7 @@
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_4",
         "nur": "nur",
+        "private": "private",
         "rex": "rex",
         "yazi": "yazi",
         "yazi-glow": "yazi-glow",

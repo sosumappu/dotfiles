@@ -6,24 +6,12 @@
 
     my = {
       username = "localhost";
-      email = "adelarab.works@gmail.com";
       website = "https://vinceromedia.co";
       company = "Vincero";
       devFolder = "code";
       modules = {
-        mail = {
-          accounts = [
-            {
-              name = "Work";
-              email = "adel@vinceromedia.co";
-              service = "gmail.com";
-              mode = "remote";
-              mbsync = {
-                extra_exclusion_patterns = ''!"Version Control" !"Version Control/*" !GitHub !GitHub/* !"Inbox - CC" "!Inbox - CC/*" ![Gmail]* !Sent !Spam !Starred !Archive'';
-              };
-            }
-          ];
-        };
+        # my.email and modules.mail.accounts live in the `private` flake
+        # input (see ./private/README.md).
         syncthing = {
           peers = ["berry"];
           folders = {

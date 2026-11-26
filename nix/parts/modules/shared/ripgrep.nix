@@ -14,10 +14,15 @@ let
       };
     };
 
-    homeManager = _: {
-      xdg.configFile."ripgrep" = {
-        recursive = true;
+    homeManager = {
+      config,
+      myConfig,
+      ...
+    }: {
+      xdg.configFile = config.lib.file.mkOutOfStoreTree {
         source = ../../../../config/ripgrep;
+        sourceRoot = "${myConfig.dotfilesDir}/config/ripgrep";
+        targetRoot = "ripgrep";
       };
     };
   };

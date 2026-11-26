@@ -37,12 +37,15 @@ let
       };
     };
 
-    homeManager = _: {
-      xdg.configFile = {
-        "pnpm" = {
-          recursive = true;
-          source = ../../../../config/pnpm;
-        };
+    homeManager = {
+      config,
+      myConfig,
+      ...
+    }: {
+      xdg.configFile = config.lib.file.mkOutOfStoreTree {
+        source = ../../../../config/pnpm;
+        sourceRoot = "${myConfig.dotfilesDir}/config/pnpm";
+        targetRoot = "pnpm";
       };
     };
   };

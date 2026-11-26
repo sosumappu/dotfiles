@@ -35,21 +35,27 @@ let
       };
     };
 
-    homeManager = _: {
-      xdg.configFile = {
-        "python" = {
-          recursive = true;
+    homeManager = {
+      config,
+      myConfig,
+      ...
+    }: {
+      xdg.configFile =
+        config.lib.file.mkOutOfStoreTree {
           source = ../../../../config/python;
-        };
-        "pip" = {
-          recursive = true;
+          sourceRoot = "${myConfig.dotfilesDir}/config/python";
+          targetRoot = "python";
+        }
+        // config.lib.file.mkOutOfStoreTree {
           source = ../../../../config/pip;
-        };
-        "uv" = {
-          recursive = true;
+          sourceRoot = "${myConfig.dotfilesDir}/config/pip";
+          targetRoot = "pip";
+        }
+        // config.lib.file.mkOutOfStoreTree {
           source = ../../../../config/uv;
+          sourceRoot = "${myConfig.dotfilesDir}/config/uv";
+          targetRoot = "uv";
         };
-      };
     };
   };
 in {

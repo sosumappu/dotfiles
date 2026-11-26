@@ -1,14 +1,23 @@
 let
   module = {
-    homeManager = _: {
+    homeManager = {
+      config,
+      myConfig,
+      ...
+    }: let
+      dotfilesConfig = "${myConfig.dotfilesDir}/config";
+      mkOutOfStoreSymlink = config.lib.file.mkOutOfStoreSymlink;
+    in {
       home.file = {
-        ".gemrc".source = ../../../../config/.gemrc;
-        ".curlrc".source = ../../../../config/.curlrc;
-        ".ignore".source = ../../../../config/.ignore;
-        ".psqlrc".source = ../../../../config/.psqlrc;
+        ".gemrc".source = mkOutOfStoreSymlink "${dotfilesConfig}/.gemrc";
+        ".curlrc".source = mkOutOfStoreSymlink "${dotfilesConfig}/.curlrc";
+        ".ignore".source = mkOutOfStoreSymlink "${dotfilesConfig}/.ignore";
+        ".psqlrc".source = mkOutOfStoreSymlink "${dotfilesConfig}/.psqlrc";
       };
 
-      xdg.configFile."fd/ignore".text = builtins.readFile ../../../../config/.ignore;
+      # Point fd's ignore at the same source of truth as ~/.ignore so edits
+      # don't drift between the two.
+      xdg.configFile."fd/ignore".source = mkOutOfStoreSymlink "${dotfilesConfig}/.ignore";
     };
   };
 in {

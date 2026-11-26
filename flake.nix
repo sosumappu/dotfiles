@@ -97,6 +97,13 @@
     };
 
     rex.url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
+
+    # Per-host overlay for addresses/secrets that must not enter this public
+    # repo. SSH auth lets Nix fetch without needing a GitHub access token.
+    private = {
+      url = "git+ssh://git@github.com/sosumappu/dotfiles-private.git";
+      flake = false;
+    };
   };
   outputs = inputs:
     inputs.flake-parts.lib.mkFlake {inherit inputs;} (inputs.import-tree ./nix/parts/flake);

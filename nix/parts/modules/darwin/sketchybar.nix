@@ -1,43 +1,35 @@
 let
   module = {
-    darwin = {
-      pkgs,
-      config,
-      ...
-    }: let
-      inherit (config.home-manager.users."${config.my.username}") xdg;
-      inherit (pkgs) sketchybar sketchybar-app-font sbarlua;
-    in {
-      config = {
-        my.user.packages = [sketchybar sketchybar-app-font sbarlua];
-
-        launchd.user.agents.sketchybar = {
-          path = [config.environment.systemPath];
-          # script = "${sketchybar}/bin/sketchybar --config ${xdg.configHome}/sketchybar/sketchybarrc";
-          serviceConfig.ProgramArguments = ["${sketchybar}/bin/sketchybar"];
-          #   ++ [
-          #     "--config"
-          #     "${xdg.configHome}/sketchybar/sketchybarrc"
-          #   ];
-          serviceConfig.KeepAlive = true;
-          serviceConfig.RunAtLoad = true;
-          managedBy = "nix.modules.sketchybar";
-        };
+    config,
+    pkgs,
+    ...
+  }: let
+    inherit (config.my) dotfilesDir;
+  in {
+    config = {
+      # Leaving `config` empty makes the service read
+      # ~/.config/sketchybar/sketchybarrc, linked below. The bar covers the
+      # menu bar, which the darwin defaults already auto-hide.
+      services.sketchybar = {
+        enable = true;
+        extraPackages = [pkgs.jq];
       };
-    };
 
-    homeManager = _: {
-      xdg.configFile."sketchybar" = {
-        recursive = true;
-        source = ../../../../config/sketchybar;
+      # The Lua config uses sbarlua + the app-font glyph set; sketchybar
+      # itself is provided by services.sketchybar above.
+      my.user.packages = with pkgs; [
+        sketchybar-app-font
+        sbarlua
+      ];
+
+      # Link the config out of the store so it stays live-editable without
+      # a rebuild.
+      home-manager.users."${config.my.username}" = {config, ...}: {
+        xdg.configFile."sketchybar".source =
+          config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/config/sketchybar";
       };
     };
   };
 in {
-  flake = {
-    modules = {
-      darwin.sketchybar = module.darwin;
-      homeManager.sketchybar = module.homeManager;
-    };
-  };
+  flake.modules.darwin.sketchybar = module;
 }
