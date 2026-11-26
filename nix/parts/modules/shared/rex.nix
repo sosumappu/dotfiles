@@ -1,7 +1,9 @@
 let
-  # Rex is a beta macOS app that is not in nixpkgs, so this feature only links
-  # its config; the app itself is installed by hand.
   module = {
+    generic = {pkgs, ...}: {
+      my.user.packages = [pkgs.rex];
+    };
+
     homeManager = {
       config,
       myConfig,
@@ -14,6 +16,7 @@ let
 in {
   flake = {
     modules = {
+      generic.rex = module.generic;
       homeManager.rex = module.homeManager;
     };
   };
