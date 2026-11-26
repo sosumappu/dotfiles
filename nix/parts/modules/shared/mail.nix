@@ -644,7 +644,7 @@ let
                   builtins.readFile ../../../../config/aerc/stylesets/default
                   + ''
 
-                    "msglist_unread.To,~/@${lib.escapeRegex (lib.last (lib.splitString "@" account.email))}/.fg"=${account.color}
+                    msglist_unread.To,~@${lib.head (lib.splitString "." (lib.last (lib.splitString "@" account.email)))}.fg=${account.color}
                   '';
               }
           )
