@@ -641,11 +641,10 @@ let
             account:
               lib.nameValuePair ".config/aerc/stylesets/${lowerName account}" {
                 text =
-                  builtins.readFile ../../../../config/aerc/stylesets/default
-                  + ''
-
-                    msglist_unread.To,~@${lib.head (lib.splitString "." (lib.last (lib.splitString "@" account.email)))}.fg=${account.color}
-                  '';
+                  lib.replaceStrings
+                  ["[viewer]"]
+                  ["msglist_unread.To,~@${lib.head (lib.splitString "." (lib.last (lib.splitString "@" account.email)))}.fg=${account.color}\n\n[viewer]"]
+                  (builtins.readFile ../../../../config/aerc/stylesets/default);
               }
           )
           cfg.accounts
