@@ -162,11 +162,12 @@
   },
   "outputStyle": "Concise",
   "alwaysThinkingEnabled": true,
+  "tui": "fullscreen",
+  "theme": "auto",
+  "skipAutoPermissionPrompt": true,
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "high"
     }
-  },
-  "tui": "fullscreen",
-  "theme": "auto"
+  }
 }
