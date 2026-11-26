@@ -2,8 +2,17 @@ scratch
 !.ignore
 result
 .claude
+.codex
 .opencode
-.direnv
 config/nvim/nvim-pack-lock.json
+config/pi/agent/extensions/node_modules
+# Rex rewrites these per machine ("rex terminfo setup", "rex terminfo host")
+config/rex/ssh_config
+config/rex/terminfo-hosts
+# Machine-generated agent artifacts. Also in the global gitignore
+# (config/git/ignore), but that copy only protects checkouts where Home
+# Manager has already been deployed.
+CLAUDE.local.md
+.pi/todos
+# Undootree logs
 *~
-repomix-output.xml

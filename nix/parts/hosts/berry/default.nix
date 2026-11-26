@@ -289,6 +289,7 @@
         "tmux"
         "misc"
         "quarto"
+        "rex"
         "tex"
         "node"
         "go"
