@@ -738,9 +738,7 @@ let
                 then "source            = maildir://~/.mail/${account.name}"
                 else "source            = ${account.aerc.source_server}"
               }
-               ${lib.optionalString (
-                account.mode == "remote"
-              ) "source-cred-cmd   = ${account.aerc.source_cred_cmd}"}
+              ${lib.optionalString (account.mode == "remote") "source-cred-cmd   = ${account.aerc.source_cred_cmd}"}
               outgoing = msmtp -a ${lowerName account}
               ${
                 lib.optionalString (account.aliases != [])
