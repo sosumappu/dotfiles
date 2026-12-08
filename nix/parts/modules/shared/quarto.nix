@@ -14,6 +14,7 @@ let
         tidyverse
         GGally
         broom
+        car
         performance
         patchwork
         knitr

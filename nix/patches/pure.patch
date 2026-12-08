@@ -1,45 +1,36 @@
-diff --git a/pure.zsh b/pure.zsh
-index 80f0a8e..e257c32 100644
 --- a/pure.zsh
 +++ b/pure.zsh
-@@ -126,6 +126,12 @@ prompt_pure_preprompt_render() {
+@@ -169,6 +169,11 @@
  	# Update git branch color based on cache state.
  	typeset -g prompt_pure_git_branch_color=$prompt_pure_colors[git:branch]
  	[[ -n ${prompt_pure_git_last_dirty_check_timestamp+x} ]] && prompt_pure_git_branch_color=$prompt_pure_colors[git:branch:cached]
-+	# At a worktree root, override the branch display with a worktree symbol.
 +	if [[ -n $prompt_pure_vcs_info[worktree_root] ]]; then
 +		prompt_pure_git_branch_color=$prompt_pure_colors[git:worktree]
 +		typeset -gA prompt_pure_vcs_info
 +		prompt_pure_vcs_info[branch]=${PURE_GIT_WORKTREE_SYMBOL:-≡}
 +	fi
-
+ 
  	# Update psvar values. PROMPT uses %(NV.true.false) to conditionally
  	# render each part. See prompt_pure_setup for the PROMPT template.
-@@ -248,6 +254,9 @@ prompt_pure_async_git_aliases() {
- prompt_pure_async_vcs_info() {
+@@ -337,6 +342,8 @@
  	setopt localoptions noshwordsplit
-
-+	# Receive cached values from previous run.
+ 	prompt_pure_async_print_generation
+ 
 +	local prev_top=$1 prev_worktree_root=$2
 +
  	# Configure `vcs_info` inside an async task. This frees up `vcs_info`
  	# to be used or configured as the user pleases.
- 	zstyle ':vcs_info:*' enable git
-@@ -266,6 +275,34 @@ prompt_pure_async_vcs_info() {
+ 	# The worker is a copy of the shell, so first delete the user's styles in it. Their `vcs_info` formats, hooks, and extra checks would change the messages or run slow Git commands. Pure's own jobs get their settings as arguments.
+@@ -358,6 +365,28 @@
  	info[top]=$vcs_info_msg_1_
  	info[action]=$vcs_info_msg_2_
-
-+	# Detect worktree root when using relative worktree paths (git 2.25+).
-+	# At a worktree root (parent of worktrees), we want to show a symbol instead of branch.
-+	# Detection: bare repo where git-dir == git-common-dir but neither is ".git" (regular repo).
-+	# Note: vcs_info may still return the bare repo's HEAD branch, so we check regardless.
-+	# Optimization: use cached value if git context (top) hasn't changed.
+ 
++	# Worktree parent: bare repo where git-dir == git-common-dir.
++	# Cache across the same top-level to avoid extra git spawns.
 +	if [[ -n $prev_top && $info[top] == $prev_top && -n $prev_worktree_root ]]; then
-+		# Same git context with known worktree root - use cached value.
 +		info[branch]=
 +		info[worktree_root]=1
 +	else
-+		# Check if this is a worktree root. Only run if is_bare (cheap check first).
 +		local is_bare
 +		is_bare=$(command git rev-parse --is-bare-repository 2>/dev/null)
 +
@@ -48,7 +39,6 @@ index 80f0a8e..e257c32 100644
 +			git_dir=$(command git rev-parse --git-dir 2>/dev/null)
 +			git_common_dir=$(command git rev-parse --git-common-dir 2>/dev/null)
 +
-+			# Worktree root: git_dir == git_common_dir but not ".git"
 +			if [[ -n $git_dir && $git_dir == $git_common_dir && $git_dir != ".git" ]]; then
 +				info[top]=$PWD
 +				info[branch]=
@@ -59,48 +49,51 @@ index 80f0a8e..e257c32 100644
 +
  	print -r - ${(@kvq)info}
  }
-
-@@ -417,10 +454,12 @@ prompt_pure_async_tasks() {
- 		unset prompt_pure_git_fetch_pattern
- 		prompt_pure_vcs_info[branch]=
- 		prompt_pure_vcs_info[top]=
-+		prompt_pure_vcs_info[worktree_root]=
+ 
+@@ -542,6 +571,7 @@
+ 	prompt_pure_vcs_info[branch]=
+ 	prompt_pure_vcs_info[top]=
+ 	prompt_pure_vcs_info[action]=
++	prompt_pure_vcs_info[worktree_root]=
+ }
+ 
+ prompt_pure_clear_git_state() {
+@@ -677,7 +707,7 @@
+ 		fi
  	fi
- 	unset MATCH MBEGIN MEND
-
--	async_job "prompt_pure" prompt_pure_async_vcs_info
-+	# Pass previous top and worktree_root to async worker for caching.
-+	async_job "prompt_pure" prompt_pure_async_vcs_info "$prompt_pure_vcs_info[top]" "$prompt_pure_vcs_info[worktree_root]"
-
+ 
+-	async_job "prompt_pure" prompt_pure_async_vcs_info || return
++	async_job "prompt_pure" prompt_pure_async_vcs_info "$prompt_pure_vcs_info[top]" "$prompt_pure_vcs_info[worktree_root]" || return
+ 
  	# Only perform tasks inside a Git working tree.
  	[[ -n $prompt_pure_vcs_info[top] ]] || return
-@@ -533,10 +572,11 @@ prompt_pure_async_callback() {
- 			# Git directory. Run the async refresh tasks.
- 			[[ -n $info[top] ]] && [[ -z $prompt_pure_vcs_info[top] ]] && prompt_pure_async_refresh
-
+@@ -823,10 +853,11 @@
+ 			local entered_git_directory=0
+ 			[[ -n $info[top] ]] && [[ -z $prompt_pure_vcs_info[top] ]] && entered_git_directory=1
+ 
 -			# Always update branch, top-level and stash.
 +			# Always update branch, top-level, action, and worktree_root.
  			prompt_pure_vcs_info[branch]=$info[branch]
  			prompt_pure_vcs_info[top]=$info[top]
  			prompt_pure_vcs_info[action]=$info[action]
 +			prompt_pure_vcs_info[worktree_root]=$info[worktree_root]
-
- 			do_render=1
- 			;;
-@@ -811,6 +851,7 @@ prompt_pure_setup() {
+ 
+ 			# Run the async refresh tasks after the update, as they read the new top-level (for example, to skip fetching at HOME).
+ 			(( entered_git_directory )) && prompt_pure_async_refresh
+@@ -1157,6 +1188,7 @@
  		git:branch:cached    red
  		git:action           yellow
  		git:dirty            218
 +		git:worktree         242
  		host                 242
+ 		node_version         green
  		path                 blue
- 		prompt:error         red
-@@ -862,7 +903,7 @@ prompt_pure_setup() {
- 	#   myenv ❯
+@@ -1213,7 +1245,7 @@
  	#
  	# Preprompt line: each %(NV..) section only renders when its psvar is non-empty.
--	PROMPT='%(12V.%F{$prompt_pure_colors[suspended_jobs]}%12v%f .)'
-+	PROMPT='%(1j.%F{$prompt_pure_colors[suspended_jobs]}[%j]%f .)'
- 	PROMPT+='%(13V.${prompt_pure_state[username]} .)'
- 	PROMPT+='%F{${prompt_pure_colors[path]}}%~%f'
- 	PROMPT+='%(14V. %F{${prompt_pure_git_branch_color}}%14v%(15V.%F{$prompt_pure_colors[git:dirty]}%15v.)%f.)'
+ 	PROMPT='%(22V.%F{$prompt_pure_colors[custom:prefix]}%22v%f .)'
+-	PROMPT+='%(12V.%F{$prompt_pure_colors[suspended_jobs]}%12v%f .)'
++	PROMPT+='%(1j.%F{$prompt_pure_colors[suspended_jobs]}[%j]%f .)'
+ 	local hostname_part=''
+ 	if (( prompt_pure_state[show_host] )); then
+ 		hostname_part='%F{$prompt_pure_colors[host]}@%m%f'
