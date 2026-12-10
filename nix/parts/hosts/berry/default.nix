@@ -244,9 +244,9 @@
       avahi = {
         enable = true;
         nssmdns4 = true;
-        publish = {
-          enable = true;
-          addresses = true;
+        settings.publish = {
+          "disable-publishing" = false;
+          "publish-addresses" = true;
         };
       };
     };
@@ -284,6 +284,7 @@
         "jujutsu"
         "ssh"
         "bat"
+        "tex"
         # "yazi"
         "ripgrep"
         "tmux"
