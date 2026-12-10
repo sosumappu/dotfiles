@@ -1,8 +1,10 @@
 local pack = require("_.pack")
 
 -- VimTeX globals must be defined before the plugin loads
+-- nixpkgs neovim is below vimtex's required minimum.
+vim.g.vimtex_version_check = 0
 vim.g.tex_flavor = "latex"
-vim.g.vimtex_mappings_enabled = 1
+vim.g.vimtex_mappings_enabled = 0
 vim.g.vimtex_imaps_enabled = 0 -- We use LuaSnip autosnippets instead of VimTeX insert maps
 vim.g.vimtex_quickfix_mode = 2
 vim.g.vimtex_quickfix_open_on_warning = 0
