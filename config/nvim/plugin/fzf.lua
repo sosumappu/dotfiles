@@ -2,7 +2,7 @@ local pack = require '_.pack'
 local utils = require '_.utils'
 
 vim.g.fzf_history_dir = vim.fn.expand '~/.fzf-history'
-vim.g.fzf_layout = vim.env.TMUX ~= nil and { popup = 'center,85%,85%' }
+vim.g.fzf_layout = vim.env.TMUX ~= nil and { tmux = 'center,85%,85%' }
 	or {
 		window = {
 			width = 0.85,
