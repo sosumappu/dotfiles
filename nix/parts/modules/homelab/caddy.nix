@@ -89,7 +89,7 @@ let
         enable = true;
         package = pkgs.caddy.withPlugins {
           plugins = ["github.com/tailscale/caddy-tailscale@v0.0.0-20260106222316-bb080c4414ac"];
-          hash = "sha256-t03XUYBJAYJkvJFQK8veN9SqHr9yZmvfxRYi7eA0174=";
+          hash = "sha256-YtcU/QDYaMzk6L6Ce6yvlQ5yWDv0izhJo7nB+ypEjco=";
         };
         virtualHosts = {};
         globalConfig = ''
