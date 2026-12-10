@@ -67,7 +67,7 @@ vim.o.tagcase = 'followscs' -- tag matching follows smartcase setting
 vim.o.tags = utils.prepend(vim.o.tags, { './.git/tags;' }) -- look for tags in .git/tags first
 
 -- https://robots.thoughtbot.com/opt-in-project-specific-vim-spell-checking-and-word-completion
-vim.o.spelllang = 'en,nl' -- spell-check English and Dutch
+vim.o.spelllang = 'en,fr' -- spell-check English and French
 vim.o.spellsuggest = '30' -- show up to 30 spelling suggestions
 vim.o.spelloptions = 'camel' -- treat camelCase parts as separate words
 vim.o.spellfile =
