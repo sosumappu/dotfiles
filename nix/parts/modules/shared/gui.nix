@@ -11,7 +11,7 @@ let
       programs.firefox = {
         enable = false;
         package =
-          if pkgs.stdenv.isDarwin
+          if pkgs.stdenv.hostPlatform.isDarwin
           then pkgs.runCommand "firefox-0.0.0" {} "mkdir $out"
           else pkgs.firefox;
 

@@ -92,7 +92,7 @@ _: {
           meta.description = "Check that this machine finished setup";
         };
       }
-      // pkgs.lib.optionalAttrs pkgs.stdenv.isDarwin {
+      // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
         sb = {
           type = "app";
           program = pkgs.lib.getExe pkgs.sb;

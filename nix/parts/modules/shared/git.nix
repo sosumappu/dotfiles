@@ -99,7 +99,7 @@ let
               [diff "exif"]
               	textconv = ${lib.getExe pkgs.exiftool}
 
-              ${optionalString pkgs.stdenv.isDarwin ''
+              ${optionalString pkgs.stdenv.hostPlatform.isDarwin ''
                 [diff "plist"]
                 	textconv = plutil -convert xml1 -o -''}
 
