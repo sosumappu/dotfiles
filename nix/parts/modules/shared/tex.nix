@@ -24,10 +24,8 @@ let
           physics
           siunitx
           bbm
-          bm
-          dsfont
           cancel
-          mathrsfs
+          jknapltx # provides mathrsfs
           stmaryrd
           # Figures, TikZ & Plots
           pgf
@@ -38,7 +36,6 @@ let
           pdfpages
           transparent
           caption
-          subcaption
           float
           # Typography, French Mémoire & Cross-referencing
           babel-french

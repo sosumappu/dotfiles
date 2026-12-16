@@ -11,6 +11,7 @@
     ../modules/base/default.nix
     ../modules/darwin/default.nix
     ../modules/nixos/default.nix
+    ../modules/shared/tex.nix
     ../modules/nixos/gaming.nix
     ../modules/shared/quarto.nix
     ../modules/shared/rex.nix
